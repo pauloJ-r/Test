@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora IMC - Versão B</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <div class="hero">
+      <h1>Calculadora de IMC</h1>
+      <p>Informe seu peso e altura para calcular o Índice de Massa Corporal.</p>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="peso">Peso (kg)</label>
+          <input type="number" id="peso" placeholder="Ex: 70">
+        </div>
+        <div class="field">
+          <label for="altura">Altura (m)</label>
+          <input type="number" step="0.01" id="altura" placeholder="Ex: 1.75">
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="btn primary" onclick="calcularIMC()">Calcular</button>
+        <button class="btn ghost" onclick="resetar()">Limpar</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="resultado" class="imc-circle">--</div>
+      <div id="categoria" class="cat"></div>
+      <div id="conselho" class="advice"></div>
+      <div class="hint">Seu IMC será calculado automaticamente.</div>
+    </div>
+  </div>
+
+  <div class="explicacao">
+    <h2>Como funciona o cálculo do IMC?</h2>
+    <p>
+      O <strong>IMC</strong> é calculado dividindo o peso (em kg) pela altura (em metros) elevada ao quadrado:
+    </p>
+    <p class="formula">IMC = Peso ÷ (Altura × Altura)</p>
+
+    <h3>Classificação e riscos</h3>
+    <ul>
+      <li><strong>Abaixo de 18,5:</strong> Abaixo do peso – risco de desnutrição e fraqueza.</li>
+      <li><strong>18,5 a 24,9:</strong> Peso normal – menor risco para a saúde.</li>
+      <li><strong>25,0 a 29,9:</strong> Sobrepeso – risco aumentado de doenças cardiovasculares.</li>
+      <li><strong>30,0 a 34,9:</strong> Obesidade Grau I – risco moderado de complicações.</li>
+      <li><strong>35,0 a 39,9:</strong> Obesidade Grau II – risco alto de problemas graves.</li>
+      <li><strong>40 ou mais:</strong> Obesidade Grau III – risco muito alto para a saúde.</li>
+    </ul>
+    <p><em>Obs: O IMC é apenas um indicador e não substitui avaliação médica, caso seu IMC seja de sobrepeso acima, procure um médico para ter mais informações sobre seu caso.</em></p>
+  </div>
+  <script>
+function calcularIMC() {
+  const peso = document.getElementById("peso").value;
+  const altura = document.getElementById("altura").value;
+
+  if (!peso || !altura || altura <= 0) {
+    alert("Preencha peso e altura corretamente.");
+    return;
+  }
+
+  fetch(`index.php?peso=${peso}&altura=${altura}`)
+    .then(response => response.json())
+    .then(data => {
+      const resultado = document.getElementById("resultado");
+      const categoria = document.getElementById("categoria");
+      const conselho = document.getElementById("conselho");
+
+      if (data.imc) {
+        resultado.textContent = data.imc;
+        resultado.className = "imc-circle " + data.classe;
+        categoria.textContent = data.categoria;
+        conselho.textContent = data.conselho;
+      } else {
+        resultado.textContent = "--";
+        categoria.textContent = "";
+        conselho.textContent = data.erro || "Erro ao calcular.";
+      }
+    })
+    .catch(() => {
+      document.getElementById("resultado").textContent = "--";
+      document.getElementById("categoria").textContent = "";
+      document.getElementById("conselho").textContent = "Erro de conexão.";
+    });
+}
+
+function resetar() {
+  document.getElementById("peso").value = "";
+  document.getElementById("altura").value = "";
+  document.getElementById("resultado").textContent = "--";
+  document.getElementById("resultado").className = "imc-circle";
+  document.getElementById("categoria").textContent = "";
+  document.getElementById("conselho").textContent = "";
+}
+</script>
+
+</body>
+</html>
